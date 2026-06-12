@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Habit Tracker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      color: white;
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      font-size: 2.5em;
+      margin-bottom: 8px;
+    }
+
+    .tagline {
+      font-size: 1.1em;
+      opacity: 0.9;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    @media (max-width: 768px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .card h2 {
+      font-size: 1.3em;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .habit-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .habit-item:last-child {
+      border-bottom: none;
+    }
+
+    .habit-info {
+      flex: 1;
+    }
+
+    .habit-name {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 4px;
+    }
+
+    .habit-streak {
+      font-size: 0.9em;
+      color: #666;
+    }
+
+    .streak-badge {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.9em;
+    }
+
+    .check-btn {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .check-btn:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+    }
+
+    .check-btn.checked {
+      background: #10b981;
+    }
+
+    .add-habit-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .add-habit-form input {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #eee;
+      border-radius: 6px;
+      font-size: 0.95em;
+      transition: border-color 0.2s;
+    }
+
+    .add-habit-form input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .add-habit-form button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .add-habit-form button:hover {
+      background: #5568d3;
+    }
+
+    .heatmap-container {
+      grid-column: 1 / -1;
+    }
+
+    .heatmap {
+      margin-top: 16px;
+    }
+
+    .month-row {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 8px;
+    }
+
+    .month-label {
+      font-size: 0.8em;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .day-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .day-cell {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.7em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .day-cell:hover {
+      transform: scale(1.1);
+    }
+
+    .day-cell.empty {
+      background: #f0f0f0;
+      cursor: default;
+    }
+
+    .day-cell.level-0 {
+      background: #ebedf0;
+    }
+
+    .day-cell.level-1 {
+      background: #c6e48b;
+    }
+
+    .day-cell.level-2 {
+      background: #7bc96f;
+    }
+
+    .day-cell.level-3 {
+      background: #239a3b;
+    }
+
+    .day-cell.level-4 {
+      background: #196127;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      font-size: 0.85em;
+      color: #666;
+      flex-wrap: wrap;
+    }
+
+    .legend-label {
+      margin-right: 8px;
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-color {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 16px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.8em;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.85em;
+      opacity: 0.9;
+    }
+
+    .today-indicator {
+      text-align: center;
+      padding: 12px;
+      background: #f0f9ff;
+      border-left: 4px solid #667eea;
+      border-radius: 4px;
+      margin-bottom: 16px;
+      color: #333;
+      font-size: 0.9em;
+    }
+
+    .no-habits {
+      text-align: center;
+      padding: 24px;
+      color: #999;
+      font-style: italic;
+    }
+
+    @media (max-width: 1200px) {
+      .heatmap-container {
+        grid-column: 1 / -1;
+      }
+
+      .day-grid {
+        grid-template-columns: repeat(13, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📊 Habit Tracker</h1>
+      <p class="tagline">Build consistency, track progress</p>
+    </header>
+
+    <div class="main-grid">
+      <!-- Habits Panel -->
+      <div class="card">
+        <h2>Your Habits</h2>
+        <div class="today-indicator">
+          Today: <span id="today-date"></span>
+        </div>
+        <div id="habits-list"></div>
+        <div class="add-habit-form">
+          <input
+            type="text"
+            id="new-habit-input"
+            placeholder="Add a new habit..."
+            autocomplete="off"
+          >
+          <button onclick="addHabit()">Add</button>
+        </div>
+      </div>
+
+      <!-- Stats Panel -->
+      <div class="card">
+        <h2>Statistics</h2>
+        <div class="stats-grid" id="stats-grid"></div>
+      </div>
+
+      <!-- Heatmap -->
+      <div class="card heatmap-container">
+        <h2>Activity Heatmap</h2>
+        <p style="font-size: 0.9em; color: #666; margin-bottom: 12px;">
+          <strong>Selected habit:</strong> <span id="heatmap-title">Loading...</span>
+        </p>
+        <div id="heatmap" class="heatmap"></div>
+        <div class="legend">
+          <span class="legend-label">Less</span>
+          <div class="legend-item">
+            <div class="legend-color" style="background: #ebedf0;"></div>
+            <span>0</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: #c6e48b;"></div>
+            <span>1</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: #7bc96f;"></div>
+            <span>2-3</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: #239a3b;"></div>
+            <span>4-5</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: #196127;"></div>
+            <span>6+</span>
+          </div>
+          <span class="legend-label" style="margin-left: 16px;">More</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initialize with sample data
+    const habits = [
+      {
+        id: '1',
+        name: 'Morning Run',
+        color: '#f093fb',
+        dates: generateSampleDates(180, 0.75)
+      },
+      {
+        id: '2',
+        name: 'Meditation',
+        color: '#4facfe',
+        dates: generateSampleDates(200, 0.85)
+      },
+      {
+        id: '3',
+        name: 'Read',
+        color: '#43e97b',
+        dates: generateSampleDates(150, 0.65)
+      }
+    ];
+
+    let selectedHabitId = habits[0].id;
+
+    // Generate realistic sample data
+    function generateSampleDates(days, consistency) {
+      const dates = {};
+      const today = new Date();
+
+      for (let i = 0; i < days; i++) {
+        const date = new Date(today);
+        date.setDate(date.getDate() - i);
+        const dateStr = formatDate(date);
+
+        // Create streaks and patterns
+        if (Math.random() < consistency) {
+          dates[dateStr] = Math.floor(Math.random() * 6) + 1;
+        }
+      }
+
+      return dates;
+    }
+
+    function formatDate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateReadable(date) {
+      return date.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric'
+      });
+    }
+
+    function getToday() {
+      return formatDate(new Date());
+    }
+
+    function toggleHabit(habitId) {
+      const habit = habits.find(h => h.id === habitId);
+      const today = getToday();
+
+      if (habit.dates[today]) {
+        delete habit.dates[today];
+      } else {
+        habit.dates[today] = 1;
+      }
+
+      render();
+    }
+
+    function addHabit() {
+      const input = document.getElementById('new-habit-input');
+      const name = input.value.trim();
+
+      if (!name) return;
+
+      const newHabit = {
+        id: Date.now().toString(),
+        name,
+        color: `hsl(${Math.random() * 360}, 70%, 60%)`,
+        dates: {}
+      };
+
+      habits.push(newHabit);
+      selectedHabitId = newHabit.id;
+      input.value = '';
+      render();
+    }
+
+    function deleteHabit(habitId) {
+      const idx = habits.findIndex(h => h.id === habitId);
+      if (idx > -1) {
+        habits.splice(idx, 1);
+        if (selectedHabitId === habitId) {
+          selectedHabitId = habits[0]?.id || null;
+        }
+        render();
+      }
+    }
+
+    function selectHabit(habitId) {
+      selectedHabitId = habitId;
+      render();
+    }
+
+    function getStreak(habitId) {
+      const habit = habits.find(h => h.id === habitId);
+      if (!habit) return 0;
+
+      let streak = 0;
+      const today = new Date();
+
+      for (let i = 0; i < 365; i++) {
+        const date = new Date(today);
+        date.setDate(date.getDate() - i);
+        const dateStr = formatDate(date);
+
+        if (habit.dates[dateStr]) {
+          streak++;
+        } else {
+          break;
+        }
+      }
+
+      return streak;
+    }
+
+    function getTotalDays(habitId) {
+      const habit = habits.find(h => h.id === habitId);
+      return habit ? Object.keys(habit.dates).length : 0;
+    }
+
+    function getBestStreak(habitId) {
+      const habit = habits.find(h => h.id === habitId);
+      if (!habit) return 0;
+
+      let bestStreak = 0;
+      let currentStreak = 0;
+      const dateArray = Object.keys(habit.dates).sort().reverse();
+
+      for (let i = 0; i < 365; i++) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        const dateStr = formatDate(date);
+
+        if (habit.dates[dateStr]) {
+          currentStreak++;
+          bestStreak = Math.max(bestStreak, currentStreak);
+        } else {
+          currentStreak = 0;
+        }
+      }
+
+      return bestStreak;
+    }
+
+    function renderHabitsList() {
+      const list = document.getElementById('habits-list');
+
+      if (habits.length === 0) {
+        list.innerHTML = '<div class="no-habits">No habits yet. Add one to get started!</div>';
+        return;
+      }
+
+      list.innerHTML = habits.map(habit => {
+        const today = getToday();
+        const isDone = !!habit.dates[today];
+        const streak = getStreak(habit.id);
+
+        return `
+          <div class="habit-item">
+            <div class="habit-info" style="cursor: pointer;" onclick="selectHabit('${habit.id}')">
+              <div class="habit-name" style="${selectedHabitId === habit.id ? 'color: #667eea; font-weight: 700;' : ''}">
+                ${habit.name}
+              </div>
+              <div class="habit-streak">
+                <span class="streak-badge" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                  🔥 ${streak} days
+                </span>
+              </div>
+            </div>
+            <button
+              class="check-btn ${isDone ? 'checked' : ''}"
+              onclick="toggleHabit('${habit.id}')"
+            >
+              ${isDone ? '✓ Done' : 'Check in'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderStats() {
+      const selected = habits.find(h => h.id === selectedHabitId);
+      if (!selected) return;
+
+      const stats = document.getElementById('stats-grid');
+      const current = getStreak(selectedHabitId);
+      const best = getBestStreak(selectedHabitId);
+      const total = getTotalDays(selectedHabitId);
+
+      stats.innerHTML = `
+        <div class="stat-card">
+          <div class="stat-value">${current}</div>
+          <div class="stat-label">Current Streak</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${best}</div>
+          <div class="stat-label">Best Streak</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${total}</div>
+          <div class="stat-label">Total Completions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${selected ? Math.round(total / 365 * 100) : 0}%</div>
+          <div class="stat-label">Year Progress</div>
+        </div>
+      `;
+    }
+
+    function renderHeatmap() {
+      const selected = habits.find(h => h.id === selectedHabitId);
+      if (!selected) return;
+
+      document.getElementById('heatmap-title').textContent = selected.name;
+
+      const container = document.getElementById('heatmap');
+      const today = new Date();
+      const startDate = new Date(today);
+      startDate.setFullYear(today.getFullYear() - 1);
+
+      const months = [];
+      let currentMonth = new Date(startDate);
+
+      while (currentMonth < today) {
+        months.push(new Date(currentMonth));
+        currentMonth.setMonth(currentMonth.getMonth() + 1);
+      }
+
+      container.innerHTML = months.map(month => {
+        const monthYear = month.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+        const firstDay = new Date(month.getFullYear(), month.getMonth(), 1);
+        const lastDay = new Date(month.getFullYear(), month.getMonth() + 1, 0);
+
+        const cells = [];
+        for (let i = 0; i < firstDay.getDay(); i++) {
+          cells.push('<div class="day-cell empty"></div>');
+        }
+
+        for (let day = 1; day <= lastDay.getDate(); day++) {
+          const date = new Date(month.getFullYear(), month.getMonth(), day);
+          const dateStr = formatDate(date);
+          const count = selected.dates[dateStr] || 0;
+
+          let level = 0;
+          if (count > 0) level = 1;
+          if (count > 1) level = 2;
+          if (count > 3) level = 3;
+          if (count > 5) level = 4;
+
+          cells.push(`<div class="day-cell level-${level}" title="${dateStr}: ${count} times">${day}</div>`);
+        }
+
+        return `
+          <div class="month-row">
+            <div class="month-label">${monthYear}</div>
+            <div class="day-grid">${cells.join('')}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function render() {
+      document.getElementById('today-date').textContent = formatDateReadable(new Date());
+      renderHabitsList();
+      renderStats();
+      renderHeatmap();
+    }
+
+    // Allow Enter to add habit
+    document.getElementById('new-habit-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') addHabit();
+    });
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
